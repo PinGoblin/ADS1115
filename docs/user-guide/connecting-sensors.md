@@ -1,20 +1,48 @@
 # Connecting sensors
 
-Most sensors plug straight into a channel header with the factory settings; only bare resistive sensors need the channel's RES jumper closed. Choose the row that matches your sensor.
+Identify the sensor type, set the channel's RES jumper, then connect the sensor to the channel header.
 
-| Sensor type | Examples | RES jumper | Header pins used | Reading |
+| Sensor type | Examples | RES jumper | Header pins used | Conversion |
 |---|---|---|---|---|
-| Voltage-output module (3 wires) | Analogue sensor modules, TMP36, capacitive soil probes, joysticks, Hall sensors | Open (default) | GND, VDD, SIG | Vin = Vadc |
-| Potentiometer | Knobs, sliders | Open (default) | Ends to GND and VDD, wiper to SIG | % = Vadc / VDD × 100 |
-| Bare resistive sensor (2 wires) | 10 k NTC thermistor, LDR, force-sensitive resistor, flex sensor | Closed | SIG and GND only | Rs = 10 kΩ × Vadc / (VDD − Vadc) |
-| 5 V sensor | MQ gas modules, 0.5–4.5 V pressure transducers | Open (default) | GND and SIG only; power the sensor from 5 V separately | See below |
+| Voltage-output sensor (3 wires) | Analogue sensor modules, TMP36, capacitive soil probes, joysticks, Hall sensors | Open (default) | GND, VDD, SIG | Vin = Vadc |
+| Potentiometer | Rotary and slide potentiometers | Open (default) | GND and VDD to the ends, SIG to the wiper | % = Vadc / VDD × 100 |
+| Bare resistive sensor (2 wires) | 10 kΩ NTC thermistor, LDR, force-sensitive resistor, flex sensor | Closed | GND, SIG | Rs = 10 kΩ × Vadc / (VDD − Vadc) |
+| 5 V sensor | MQ gas modules, 0.5–4.5 V pressure transducers | Open (default) | GND, SIG | Vin = Vadc |
 
-**Voltage-output sensors.** Plug the sensor's 3-pin cable into the channel header, matching the GND, VDD and SIG labels on the silkscreen to the sensor's ground, supply and signal wires. Check the sensor works at 3.3 V; many maker modules accept 3.3–5 V.
+Disconnect power before connecting a sensor or changing a jumper.
 
-**Resistive sensors.** Close the channel's RES jumper (JP5 for CH0, JP6 for CH1, JP7 for CH2, JP8 for CH3) with a small blob of solder. Connect one sensor lead to SIG and the other to GND; there is no polarity. The on-board 10 kΩ resistor and the sensor then form a voltage divider. Choose sensors whose resistance is roughly 1 kΩ to 100 kΩ over your range for best resolution; a 10 kΩ sensor gives the most resolution near its nominal value.
+## Voltage-output sensors
 
-**5 V sensors.** Power the sensor from a separate 5 V supply (for example the Raspberry Pi's 5 V pin), connect its ground to the header's GND pin and its output to SIG. The sensor's output must stay below the board's VDD + 0.3 V (3.6 V on a 3.3 V board). If it can go higher, add a resistor divider on the sensor side; the 4.7 kΩ series resistor protects the ADC from brief mistakes but is not a level shifter.
+1. Confirm that the sensor operates from 3.3 V.
+2. Leave the channel's RES jumper open.
+3. Connect the sensor's ground, supply and signal wires to GND, VDD and SIG.
 
-**Cable runs.** Leads of a few metres are fine; use twisted or shielded cable for longer runs and keep it away from mains and motor wiring. The 100 nF filter on each channel removes most interference.
+## Resistive sensors
 
-**Not supported on this board.** Industrial 0–10 V and 4–20 mA signals, thermocouples, RTDs (PT100/PT1000), load cells and digital sensors (DHT22, DS18B20, I²C sensors). Thermocouples, RTDs and load cells need dedicated amplifier boards; digital sensors connect to the host directly.
+1. Close the channel's RES jumper: JP5 for CH0, JP6 for CH1, JP7 for CH2 or JP8 for CH3. See [Solder jumpers](configuration.md#solder-jumpers).
+2. Connect one sensor lead to SIG and the other to GND. Polarity does not matter.
+
+Use a sensor with a resistance of 1–100 kΩ over the measurement range. Resolution is highest near 10 kΩ.
+
+## 5 V sensors
+
+1. Confirm that the sensor's output does not exceed VDD + 0.3 V (3.6 V on a 3.3 V board). If it does, fit a resistor divider between the sensor output and SIG.
+2. Leave the channel's RES jumper open.
+3. Power the sensor from a separate 5 V supply, such as the Raspberry Pi's 5 V pin.
+4. Connect the sensor's ground to GND and its output, or the divider's output, to SIG.
+
+!!! danger "Never connect a 5 V sensor's supply to the header's VDD pin"
+    This places 5 V on the host's 3.3 V supply and can damage the host.
+
+## Cables
+
+- **Up to 3 m:** Standard cable.
+- **Longer than 3 m:** Twisted or shielded cable.
+
+Route sensor cables away from mains and motor wiring.
+
+## Unsupported sensors
+
+- Industrial 0–10 V and 4–20 mA signals.
+- Thermocouples, RTDs (PT100, PT1000) and load cells. These require a dedicated amplifier board.
+- Digital sensors (DHT22, DS18B20, I²C sensors). Connect these directly to the host.

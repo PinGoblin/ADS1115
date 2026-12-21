@@ -1,18 +1,26 @@
 # Board layout and pinouts
 
-The host connects to J1, and each sensor gets its own 3-pin header.
+The host connects to J1. Sensors connect to J2–J5, one header per channel.
+
+**Minimum wiring:** 4 wires from the host to J1 (GND, VDD, SCL, SDA), and 2 or 3 wires per sensor.
 
 ## J1 — host header (1×5, 2.54 mm)
 
 | Pin | Signal | Connect to |
 |---|---|---|
-| 1 | VDD | 3.3 V supply from the host (2.7–5.25 V allowed) |
-| 2 | GND | Host ground |
-| 3 | SCL | I²C clock |
-| 4 | SDA | I²C data |
-| 5 | RDY (the ADC's ALERT/RDY pin) | Optional: a GPIO input for conversion-ready or threshold alerts |
+| 1 | GND **(Required)** | Host ground |
+| 2 | VDD **(Required)** | Host 3.3 V pin. See [Which host pin to use](specifications.md#which-host-pin-to-use) |
+| 3 | SCL **(Required)** | Host I²C clock |
+| 4 | SDA **(Required)** | Host I²C data |
+| 5 | RDY (Optional) | Host GPIO input. Signals that a conversion is complete |
 
-## J2–J5 — sensor headers (1×3, 2.54 mm, one per channel)
+!!! danger "Never power the board from 5 V when it is wired to a Raspberry Pi or ESP32"
+    A 5 V supply places 5 V on SDA, SCL and RDY, and can damage the host.
+
+!!! danger "Never swap VDD and GND"
+    Reversed polarity destroys the board. Check pins 1 and 2 before applying power.
+
+## J2–J5 — sensor headers (1×3, 2.54 mm)
 
 | Header | Channel | Pin 1 | Pin 2 | Pin 3 |
 |---|---|---|---|---|
@@ -21,27 +29,49 @@ The host connects to J1, and each sensor gets its own 3-pin header.
 | J4 | CH2 (A2) | GND | VDD | SIG |
 | J5 | CH3 (A3) | GND | VDD | SIG |
 
-!!! warning "VDD on the sensor headers is a supply output"
-    It is the board's own supply (whatever J1 provides) and is there to power the sensor. Never connect an external supply to it: a 5 V sensor's supply goes to your 5 V source, and only its GND and SIG go to the header. Keep the total load across all four headers to 500 mA or less, and within what your host's 3.3 V supply can provide. That is plenty for sensor modules, but not for motors, relays or gas-sensor heaters.
+- **GND (Required):** Sensor ground.
+- **VDD (Optional):** Supply output for sensors powered by the board.
+- **SIG (Required):** Sensor signal.
+
+!!! danger "Never connect a supply to VDD on a sensor header"
+    VDD is an output. Power a 5 V sensor from a separate 5 V supply, and connect only its GND and SIG to the header.
+
+!!! danger "Never overload or short the sensor supply"
+    Limit the total load on J2–J5 to 500 mA, and to the 3.3 V rating of the host. Do not power motors, relays or gas-sensor heaters from these headers. The sensor supply has no fuse: A short between VDD and GND resets the host.
 
 ## Solder jumpers
 
-| Jumper | Default | Function |
+| Jumper | Default | Function when closed |
 |---|---|---|
-| JP1 | Closed (trace) | I²C address 0x48 (ADDR to GND through a 10 kΩ resistor, R13) |
-| JP2 | Open | I²C address 0x49 (ADDR to VDD) |
-| JP3 | Open | I²C address 0x4A (ADDR to SDA) |
-| JP4 | Open | I²C address 0x4B (ADDR to SCL) |
-| JP5–JP8 (RES) | Open | Close to enable the 10 kΩ excitation resistor on CH0–CH3 for resistive sensors |
+| JP1 | Closed | I²C address 0x48 |
+| JP2 | Open | I²C address 0x49 |
+| JP3 | Open | I²C address 0x4A |
+| JP4 | Open | I²C address 0x4B |
+| JP5 (RES) | Open | Resistive sensor mode on CH0 |
+| JP6 (RES) | Open | Resistive sensor mode on CH1 |
+| JP7 (RES) | Open | Resistive sensor mode on CH2 |
+| JP8 (RES) | Open | Resistive sensor mode on CH3 |
+| JP9 (PullUp) | Closed | Connects the board's SDA and SCL pull-up resistors |
 
-## Test pads and other parts
+See [Configuration](configuration.md) for instructions.
 
-**Test pads (1.5 mm)**: TP1–TP4 on the ADC side of each input (AIN0–AIN3), TP5 VDD, TP6 GND, TP7 SDA, TP8 SCL, TP9 RDY.
+## Test pads
 
-**Other**: H1–H4 M2.5 mounting holes (2.7 mm, unplated, not connected). There is no power LED, which keeps the idle current under 5 µA: to check the board is powered, measure TP5 to TP6 or run an I²C scan.
+| Pad | Signal |
+|---|---|
+| TP1–TP4 | ADC inputs AIN0–AIN3 |
+| TP5 | VDD |
+| TP6 | GND |
+| TP7 | SDA |
+| TP8 | SCL |
+| TP9 | RDY |
+
+The board has no power LED. To confirm that it is powered, measure the voltage between TP5 and TP6.
 
 ## Dimensions
 
-![Engineering drawing of the board: holes and connector centres dimensioned from the left and bottom edges](images/board-dimensions.png)
+![Engineering drawing of the board: Holes and connector centres dimensioned from the left and bottom edges](images/board-dimensions.svg)
 
-*Top view. All dimensions in mm, from the left edge (datum A) and bottom edge (datum B) to feature centres.*
+*Top view. Dimensions in mm, from the left edge (datum A) and bottom edge (datum B) to feature centres.*
+
+**Mounting holes (H1–H4):** M2.5, 2.7 mm diameter, unplated and electrically isolated.
