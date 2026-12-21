@@ -57,7 +57,8 @@ Add the loads that apply. The total must not exceed the rating of the host's 3.3
 | Input series resistance, per channel | 4.7 kΩ, 1 % |
 | Input filter, per channel | 100 nF, 340 Hz corner frequency |
 | Excitation resistor, per channel with RES closed | 10 kΩ, 1 %, SIG to VDD |
-| Pull-up resistors on SDA, SCL and RDY | 10 kΩ to VDD |
+| Pull-up resistors on SDA and SCL | 10 kΩ to VDD, connected by JP9 (closed by default) |
+| Pull-up resistor on RDY | 10 kΩ to VDD |
 
 ## Absolute maximum ratings
 

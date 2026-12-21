@@ -9,6 +9,7 @@ Check the symptoms in order from the top of the table.
 | Board appears at an unexpected address | Incorrect address jumper setting | Check JP1–JP4. Close one jumper only |
 | No address appears after setting 0x4A or 0x4B | JP1 not fully cut | Cut JP1 again and confirm with a multimeter that its pads are not connected |
 | Board remains at 0x49 after closing JP3 or JP4 | JP2 still closed | Remove the solder from JP2 |
+| No device responds after cutting JP9 | No pull-up resistors on SDA and SCL | Bridge JP9 with solder, or fit 2.2–4.7 kΩ resistors from SDA and SCL to 3.3 V |
 | ESP32 I²C errors at 400 kHz | Pull-up resistance too high for 400 kHz | Set `freq=100_000`, or fit 2.2–4.7 kΩ resistors from SDA and SCL to 3.3 V |
 | ESP32 `BusError: No answer from the board at 0x48` | Incorrect pins or address | Connect SCL to GPIO22 and SDA to GPIO21, then run `i2c.scan()` |
 | Random readings on an unconnected channel | Normal behaviour of an open input | Connect a sensor, or ignore the channel |

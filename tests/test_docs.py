@@ -176,6 +176,16 @@ class TestDocumentationStyle(unittest.TestCase):
         layout = read(os.path.join(fakes.DOCS_DIR, "user-guide", "board-layout.md"))
         self.assertGreaterEqual(layout.count("!!! danger"), 3)
 
+    def test_every_jumper_is_documented(self):
+        layout = read(os.path.join(fakes.DOCS_DIR, "user-guide", "board-layout.md"))
+        for n in range(1, 10):
+            self.assertRegex(layout, r"(?m)^\| JP%d\b" % n)
+
+    def test_dimension_drawing_matches_the_connectors(self):
+        svg = read(os.path.join(fakes.DOCS_DIR, "user-guide", "images", "board-dimensions.svg"))
+        self.assertEqual(sorted(set(re.findall(r">([JH]\d)<", svg))),
+                         ["H1", "H2", "H3", "H4", "J1", "J2", "J3", "J4", "J5"])
+
     def test_figures_have_no_prototype_notes(self):
         self.check(r"prototype")
 

@@ -1,6 +1,6 @@
 # Configuration
 
-Solder jumpers set the I²C address and each channel's sensor mode. Software sets the full-scale range and the data rate.
+Solder jumpers set the I²C address, each channel's sensor mode and the I²C pull-up resistors. Software sets the full-scale range and the data rate.
 
 ## Solder jumpers
 
@@ -8,7 +8,7 @@ Disconnect power before changing a jumper.
 
 - **To close a jumper:** Heat both pads with a soldering iron and apply solder to bridge them.
 - **To open a soldered jumper:** Remove the solder with solder wick.
-- **To open JP1 (factory default):** Cut the copper trace between the pads with a craft knife. Confirm with a multimeter that the pads are no longer connected. To restore the default, bridge the pads with solder.
+- **To open JP1 or JP9 (closed at the factory):** Cut the copper trace between the pads with a craft knife. Confirm with a multimeter that the pads are no longer connected. To close the jumper again, bridge the pads with solder.
 
 ### RES jumpers (JP5–JP8)
 
@@ -32,6 +32,15 @@ Close one address jumper only.
 
 For 0x4A and 0x4B, JP1 must be fully cut. If it is not, no device on the I²C bus responds.
 
+### Pull-up jumper (JP9)
+
+JP9 connects the board's 10 kΩ pull-up resistors to SDA and SCL. RDY is not affected.
+
+| Host | JP9 |
+|---|---|
+| Raspberry Pi | Closed (default). Cut only if more than four devices with 10 kΩ pull-ups share the bus |
+| ESP32, Raspberry Pi Pico | Closed (default). Cut only if other pull-up resistors are fitted to SDA and SCL |
+
 ## Multiple boards on one bus
 
 1. Set a different address on each board, in this order: 0x48, 0x49, 0x4B, 0x4A.
@@ -41,7 +50,7 @@ For 0x4A and 0x4B, JP1 must be fully cut. If it is not, no device on the I²C bu
 
 | Host | Maximum boards | I²C clock |
 |---|---|---|
-| Raspberry Pi | 4, less one for each other device with 10 kΩ pull-ups | 100 kHz or 400 kHz |
+| Raspberry Pi | 4. If more than four devices on the bus have 10 kΩ pull-ups, cut JP9 on the additional boards | 100 kHz or 400 kHz |
 | ESP32, Raspberry Pi Pico | 4 | 100 kHz. For 400 kHz, fit 2.2–4.7 kΩ resistors from SDA and SCL to 3.3 V at the host |
 
 ## Full-scale range

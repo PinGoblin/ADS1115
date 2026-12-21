@@ -51,6 +51,7 @@ The host connects to J1. Sensors connect to J2–J5, one header per channel.
 | JP6 (RES) | Open | Resistive sensor mode on CH1 |
 | JP7 (RES) | Open | Resistive sensor mode on CH2 |
 | JP8 (RES) | Open | Resistive sensor mode on CH3 |
+| JP9 (PullUp) | Closed | Connects the board's SDA and SCL pull-up resistors |
 
 See [Configuration](configuration.md) for instructions.
 
@@ -69,7 +70,7 @@ The board has no power LED. To confirm that it is powered, measure the voltage b
 
 ## Dimensions
 
-![Engineering drawing of the board: Holes and connector centres dimensioned from the left and bottom edges](images/board-dimensions.png)
+![Engineering drawing of the board: Holes and connector centres dimensioned from the left and bottom edges](images/board-dimensions.svg)
 
 *Top view. Dimensions in mm, from the left edge (datum A) and bottom edge (datum B) to feature centres.*
 
