@@ -2,17 +2,18 @@
 
 Full documentation, including the API reference: https://pingoblin.github.io/ADS1115/
 
-No extra libraries are needed. Copy `ads1115.py` to the board with Thonny or `mpremote cp ads1115.py :`, then copy the example you want to run (as `main.py` to run it at boot).
+1. Copy `ads1115.py` to the MicroPython board with Thonny or `mpremote cp ads1115.py :`.
+2. Copy `main.py` to run it at every start-up, or run a script once with `mpremote run <script>`.
 
-| File | What it is |
+| File | Function |
 |---|---|
-| `ads1115.py` | Module with no dependencies: Single-ended and differential reads, gain and data rate, RDY-pin support, `BusError` and `InputRangeError`, and `MockI2C`, a simulated board |
-| `main.py` | Thermistor on CH0 (RES jumper closed) and voltages on CH1–CH3 |
-| `ready_pin_fast.py` | Fast sampling (860 samples/s data rate) using the RDY pin (J1 pin 5) on GPIO4 as an interrupt |
+| `ads1115.py` | PinGoblin ADS1115 module. No dependencies |
+| `main.py` | Reads a thermistor on CH0 (RES jumper closed) and voltages on CH1–CH3 |
+| `ready_pin_fast.py` | Samples CH0 at the 860 samples/s data rate with an RDY interrupt. Requires J1 pin 5 connected to GPIO4 |
 
-Default wiring (ESP32 I2C0): SCL = GPIO22, SDA = GPIO21, VDD = 3V3. To use RDY, wire J1 pin 5 to a GPIO. Run the bus at 100 kHz unless you add 2.2–4.7 kΩ pull-ups to 3.3 V.
+Default ESP32 wiring: SCL to GPIO22, SDA to GPIO21, VDD to 3V3 and GND to GND. Use a 100 kHz I²C clock. For 400 kHz, fit 2.2–4.7 kΩ resistors from SDA and SCL to 3.3 V.
 
-To try an example without a board, run it with the MicroPython Unix port on a computer: `micropython main.py --mock`.
+To run without hardware, use the MicroPython Unix port on a computer: `micropython main.py --mock`.
 
 ```python
 from machine import I2C, Pin

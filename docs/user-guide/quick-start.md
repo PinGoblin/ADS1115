@@ -1,9 +1,9 @@
 # Quick start
 
-Power the PinGoblin ADS1115 from the host's 3.3 V pin, connect four wires, install the library and run the first example. The board answers at I²C address 0x48 out of the box.
+Wire the PinGoblin ADS1115 to the host, install the library and run the first example. The default I²C address is 0x48.
 
-!!! danger "Use the host's 3.3 V pin, never 5 V"
-    5 V on J1 puts 5 V on the host's I²C pins and can damage a Raspberry Pi or ESP32.
+!!! danger "Connect VDD to the host's 3.3 V pin, never 5 V"
+    A 5 V supply on J1 can damage a Raspberry Pi or ESP32.
 
 ## Raspberry Pi wiring
 
@@ -27,18 +27,19 @@ Power the PinGoblin ADS1115 from the host's 3.3 V pin, connect four wires, insta
 
 ## Raspberry Pi software
 
-1. Enable I²C: `sudo raspi-config` → Interface Options → I2C → Enable, then reboot.
-2. Check the board is seen: `i2cdetect -y 1` shows `48`.
+1. Run `sudo raspi-config`, select Interface Options → I2C → Enable, then reboot.
+2. Run `i2cdetect -y 1`. Confirm that `48` appears in the output.
 3. Install the library in a virtual environment:
     1. `python3 -m venv ~/ads-env`
     2. `source ~/ads-env/bin/activate`
     3. `pip install "git+https://github.com/PinGoblin/ADS1115#subdirectory=python"`
-4. Copy the [`python`](https://github.com/PinGoblin/ADS1115/tree/main/python) folder from the repository to the Pi and run `python3 01_read_all_channels.py` inside it.
+4. Copy the [`python`](https://github.com/PinGoblin/ADS1115/tree/main/python) folder from the repository to the Raspberry Pi.
+5. In that folder, run `python3 01_read_all_channels.py`.
 
 ## ESP32 software (MicroPython)
 
-1. Flash MicroPython onto the ESP32.
-2. Copy `ads1115.py` and `main.py` from the [`micropython`](https://github.com/PinGoblin/ADS1115/tree/main/micropython) folder to the board with Thonny or `mpremote cp`.
-3. Reset the ESP32. Readings print once a second.
+1. Install MicroPython on the ESP32.
+2. Copy `ads1115.py` and `main.py` from the [`micropython`](https://github.com/PinGoblin/ADS1115/tree/main/micropython) folder to the ESP32 with Thonny or `mpremote cp`.
+3. Reset the ESP32. Readings print once per second.
 
-With nothing connected to a channel, its input floats and shows random values. Connect a sensor to get a steady reading.
+Unconnected channels show random values. See [Connecting sensors](connecting-sensors.md) for sensor wiring.

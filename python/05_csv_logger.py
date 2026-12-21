@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Example 5: log all four channels to a CSV file.
 
-Each row holds an ISO timestamp, then CH0–CH3 in volts (16-sample averages). Open the file
-in a spreadsheet to chart it. Press Ctrl+C to stop.
+Each row contains an ISO timestamp and the CH0–CH3 voltages (16-sample averages).
+Press Ctrl+C to stop.
 
 **Usage**
 
@@ -11,7 +11,7 @@ python3 05_csv_logger.py                 # every 5 s to ads_log.csv
 python3 05_csv_logger.py 60 garden.csv   # every 60 s to garden.csv
 ```
 
-Run with `--mock` to try it without hardware.
+Add `--mock` to run without hardware.
 """
 import csv
 import os
@@ -26,7 +26,7 @@ args = [a for a in sys.argv[1:] if a != "--mock"]
 interval = float(args[0]) if len(args) > 0 else 5.0
 path = args[1] if len(args) > 1 else "ads_log.csv"
 
-bus = MockBus() if "--mock" in sys.argv else 1   # --mock: a simulated board, no hardware
+bus = MockBus() if "--mock" in sys.argv else 1   # --mock: simulated board
 adc = ADS1115(bus, fsr=4.096, rate=128)
 cal = load_calibration()
 

@@ -1,6 +1,6 @@
 # PinGoblin ADS1115
 
-The PinGoblin ADS1115 adds four 16-bit analogue inputs to a Raspberry Pi, ESP32 or any other I²C host. Each channel has its own 3-pin sensor header, a protected input and a solder jumper that sets it up for bare resistive sensors.
+The PinGoblin ADS1115 is a 4-channel, 16-bit analogue-to-digital converter (ADC) board for the Raspberry Pi, ESP32 and other I²C hosts.
 
 <div class="grid cards" markdown>
 
@@ -8,12 +8,12 @@ The PinGoblin ADS1115 adds four 16-bit analogue inputs to a Raspberry Pi, ESP32 
 
     ---
 
-    Pinouts and dimensions, wiring, connecting sensors, configuration, accuracy and calibration, specifications, safety and troubleshooting.
+    Pinouts, wiring, sensor connection, configuration, calibration, specifications, safety and troubleshooting.
 
 -   **[API](api/index.md)**
 
     ---
 
-    The Raspberry Pi and MicroPython libraries: Installation, example scripts and the full function reference.
+    Raspberry Pi and MicroPython libraries: Installation, example scripts and function reference.
 
 </div>

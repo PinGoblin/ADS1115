@@ -1,8 +1,7 @@
 """ADS1115 driver for the Raspberry Pi and other Linux boards, built on `smbus2`.
 
-Talks to the chip directly over I²C, with the same methods as the MicroPython
-[`ads1115`][ads1115] module. It is thread-safe: One conversion runs at a time, so several
-threads (for example a motor library's fault monitor and your own code) can share one board.
+The driver has the same methods as the MicroPython [`ads1115`][ads1115] module. It is
+thread-safe: Several threads can share one board.
 """
 from __future__ import annotations
 
@@ -36,15 +35,14 @@ ADDRESSES = (0x48, 0x49, 0x4A, 0x4B)
 class BusError(OSError):
     """The board did not answer on the I²C bus.
 
-    A subclass of `OSError`, so code that already catches `OSError` still works. The message
-    names the address and says what to check.
+    A subclass of `OSError`. The message states the address and what to check.
     """
 
 
 class InputRangeError(ValueError):
     """A reading reached the full-scale range (±`fsr`), so its value is not valid.
 
-    The input is beyond the range set with `fsr`. The message says which range to use instead.
+    The message states the range to use.
     """
 
 
@@ -79,7 +77,7 @@ class ADS1115:
         fsr: Full-scale range (±V): 6.144, 4.096, 2.048, 1.024, 0.512 or 0.256.
             Use 4.096 on a 3.3 V board and 6.144 on a 5 V board.
         rate: Samples per second: 8, 16, 32, 64, 128, 250, 475 or 860.
-            Slower rates give lower noise.
+            Lower rates reduce noise.
 
     Raises:
         ValueError: If `address`, `fsr` or `rate` is not one of the allowed values.
@@ -212,10 +210,10 @@ class ADS1115:
             samples: Number of conversions to average.
 
         Returns:
-            Mean voltage `pos − neg` (V). It can be negative.
+            Mean voltage `pos − neg` (V). The value can be negative.
 
         Raises:
-            ValueError: If the pair is not one the ADS1115 supports.
+            ValueError: If the pair is not valid.
             InputRangeError: If any conversion reached the full-scale range.
             BusError: If the board does not answer on the I²C bus.
 
@@ -231,8 +229,8 @@ class ADS1115:
     def enable_ready_pin(self) -> None:
         """Make the RDY pin pulse low each time a conversion finishes.
 
-        RDY is J1 pin 5 (the chip's ALERT/RDY pin), pulled up to VDD on the board. Wire it to
-        a GPIO and watch for the falling edge. Each board needs its own GPIO.
+        Connect RDY (J1 pin 5) to a host GPIO and detect the falling edge. Use a separate GPIO for each
+        board.
 
         Raises:
             BusError: If the board does not answer on the I²C bus.
@@ -249,7 +247,7 @@ class ADS1115:
             self._comp = _COMP_ASSERT_1
 
     def start(self, channel: int) -> None:
-        """Start a conversion and return at once, without waiting for the result.
+        """Start a conversion and return without waiting for the result.
 
         Read the result with [`result_voltage()`][pingoblin_ads1115.ADS1115.result_voltage]
         after the RDY pin pulses, or after `1/rate` seconds.
@@ -296,7 +294,7 @@ class ADS1115:
         return raw * fsr / 32768
 
     def close(self) -> None:
-        """Close the I²C bus if this object opened it (when `bus` was a bus number)."""
+        """Close the I²C bus if `bus` was given as a bus number."""
         if self._owns_bus:
             self._bus.close()
 
@@ -316,7 +314,7 @@ def find_boards(bus: int | object = 1, addresses: tuple = ADDRESSES, **kwargs: f
         **kwargs: `fsr` and `rate`, passed to each [`ADS1115`][pingoblin_ads1115.ADS1115].
 
     Returns:
-        Dictionary of address to `ADS1115`, in address order. Empty if none answer.
+        Dictionary of address to `ADS1115`, in address order. Empty if no board answers.
 
     Example:
         ```python

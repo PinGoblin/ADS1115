@@ -1,13 +1,12 @@
 """MicroPython module for the PinGoblin ADS1115 4-channel ADC board.
 
 Runs on the ESP32, Raspberry Pi Pico and any other MicroPython board with `machine.I2C`.
-It has no dependencies: Copy this file to the board with Thonny or
+It has no dependencies. Copy this file to the MicroPython board with Thonny or
 `mpremote cp ads1115.py :`.
 
 Each read starts a single-shot conversion, waits for it to finish and returns the result.
 For faster sampling, use [`start()`][ads1115.ADS1115.start] with the RDY pin
-(see `ready_pin_fast.py`). [`MockI2C`][ads1115.MockI2C] simulates a board, so code also
-runs without hardware.
+(see `ready_pin_fast.py`). To run without hardware, use [`MockI2C`][ads1115.MockI2C].
 
 Example:
     ```python
@@ -46,13 +45,13 @@ ADDRESSES = (0x48, 0x49, 0x4A, 0x4B)
 
 
 class BusError(OSError):
-    """The board did not answer on the I²C bus. The message names the address and says what to check."""
+    """The board did not answer on the I²C bus. The message states the address and what to check."""
 
 
 class InputRangeError(ValueError):
     """A reading reached the full-scale range (±`fsr`), so its value is not valid.
 
-    The input is beyond the range set with `fsr`. The message says which range to use instead.
+    The message states the range to use.
     """
 
 
@@ -72,8 +71,8 @@ class ADS1115:
 
     Args:
         i2c (machine.I2C): A `machine.I2C` (or `SoftI2C`) object, or a
-            [`MockI2C`][ads1115.MockI2C]. Use 100 kHz with only the board's 10 kΩ pull-ups;
-            400 kHz needs 2.2–4.7 kΩ pull-ups to 3.3 V at the host.
+            [`MockI2C`][ads1115.MockI2C]. Use a 100 kHz clock. For 400 kHz,
+            fit 2.2–4.7 kΩ resistors from SDA and SCL to 3.3 V at the host.
         address: I²C address set by the address jumpers: `0x48` (default), `0x49`, `0x4A` or `0x4B`.
         fsr: Full-scale range (±V): 6.144, 4.096, 2.048, 1.024, 0.512 or 0.256.
             Use 4.096 on a 3.3 V board and 6.144 on a 5 V board.
@@ -208,10 +207,10 @@ class ADS1115:
             samples: Number of conversions to average.
 
         Returns:
-            Mean voltage `pos − neg` (V). It can be negative.
+            Mean voltage `pos − neg` (V). The value can be negative.
 
         Raises:
-            ValueError: If the pair is not one the ADS1115 supports.
+            ValueError: If the pair is not valid.
             InputRangeError: If any conversion reached the full-scale range.
             BusError: If the board does not answer on the I²C bus.
 
@@ -227,8 +226,8 @@ class ADS1115:
     def enable_ready_pin(self) -> None:
         """Make the RDY pin pulse low each time a conversion finishes.
 
-        RDY is J1 pin 5 (the chip's ALERT/RDY pin), pulled up to VDD on the board. Wire it to
-        a GPIO and trigger an interrupt on the falling edge. Each board needs its own GPIO.
+        Connect RDY (J1 pin 5) to a host GPIO and trigger an interrupt on the falling edge. Use a separate GPIO for
+        each board.
 
         Raises:
             BusError: If the board does not answer on the I²C bus.
@@ -244,7 +243,7 @@ class ADS1115:
         self._comp = _COMP_ASSERT_1
 
     def start(self, channel: int) -> None:
-        """Start a conversion and return at once, without waiting for the result.
+        """Start a conversion and return without waiting for the result.
 
         Read the result with [`result_voltage()`][ads1115.ADS1115.result_voltage] after the
         RDY pin pulses (see [`enable_ready_pin()`][ads1115.ADS1115.enable_ready_pin]), or
@@ -294,11 +293,10 @@ _SIM_DIFF = {0: (0, 1), 1: (0, 3), 2: (1, 3), 3: (2, 3)}
 
 
 class MockI2C:
-    """A simulated I²C bus with one or more boards on it, for running code without hardware.
+    """A simulated I²C bus with one or more boards, for running code without hardware.
 
-    Pass it to [`ADS1115`][ads1115.ADS1115] in place of `machine.I2C`. Each simulated board
-    answers like a real one: Conversions use the range and channel you set, readings beyond
-    the range reach full scale, and an address with no board raises `OSError`.
+    Pass it to [`ADS1115`][ads1115.ADS1115] in place of `machine.I2C`. Readings beyond the
+    selected range return full scale. An address with no simulated board raises `OSError`.
 
     Example:
         ```python

@@ -176,9 +176,20 @@ class TestDocumentationStyle(unittest.TestCase):
         layout = read(os.path.join(fakes.DOCS_DIR, "user-guide", "board-layout.md"))
         self.assertGreaterEqual(layout.count("!!! danger"), 3)
 
-    def test_unverified_figures_are_marked(self):
-        spec = read(os.path.join(fakes.DOCS_DIR, "user-guide", "specifications.md"))
-        self.assertIn("−15 V to +15 V (final figure after prototype testing)", spec)
+    def test_figures_have_no_prototype_notes(self):
+        self.check(r"prototype")
+
+    def test_no_informal_language(self):
+        pattern = (r"\b(?:you can|your own|plenty|straight (?:into|from)|out of the box|talks? to|jump around|"
+                   r"all the time|a good multimeter|to try it|blob|matters more|survives?|tips)\b")
+        self.check(pattern)
+        for path in PI_FILES + [MP_DRIVER] + sorted(glob.glob(os.path.join(fakes.PY_DIR, "0*.py"))) + \
+                [os.path.join(fakes.MP_DIR, s) for s in examples(fakes.MP_DIR)]:
+            with self.subTest(file=os.path.relpath(path, fakes.ROOT)):
+                self.assertEqual(re.findall(pattern, read(path), re.I), [])
+
+    def test_no_design_notes_on_customer_pages(self):
+        self.check(r"\b(?:is (?:built|designed) to|series resistor|excitation resistor R|logic margins)\b", files=docs_pages())
 
 
 class TestDocstrings(unittest.TestCase):

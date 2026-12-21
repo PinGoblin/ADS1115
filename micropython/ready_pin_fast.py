@@ -1,16 +1,15 @@
-"""ESP32 MicroPython example: fast sampling with the RDY pin.
+"""ESP32 MicroPython example: Fast sampling with the RDY pin.
 
-Instead of waiting a fixed time, the ADS1115 pulls RDY low the moment each conversion
-finishes, and the ESP32 catches that edge with an interrupt. Samples CH0 at the 860 samples/s
-data rate for 2 seconds and prints the statistics. Reading each result over I²C adds time, so
-the achieved rate is lower at 100 kHz: Add 2.2–4.7 kΩ pull-ups from SDA and SCL to 3.3 V and
-set `freq=400_000` to get closer to 860.
+Samples CH0 at the 860 samples/s data rate for 2 seconds and prints the statistics. RDY
+triggers an interrupt when each conversion finishes.
 
-**Extra wiring (Required):** PinGoblin ADS1115 J1 pin 5 (RDY) to ESP32 GPIO4. The board
-already has a 10 kΩ pull-up on RDY.
+I²C transfer time reduces the achieved sample rate. To increase it, fit 2.2–4.7 kΩ resistors
+from SDA and SCL to 3.3 V and set `freq=400_000`.
 
-Run with `mpremote run ready_pin_fast.py`, or `micropython ready_pin_fast.py --mock` on a
-computer with the MicroPython Unix port to try it without hardware.
+**Extra wiring (Required):** PinGoblin ADS1115 J1 pin 5 (RDY) to ESP32 GPIO4.
+
+Run with `mpremote run ready_pin_fast.py`. To run without hardware, use the MicroPython Unix
+port on a computer: `micropython ready_pin_fast.py --mock`.
 """
 import sys
 import time
@@ -19,7 +18,7 @@ from ads1115 import ADS1115, BusError, InputRangeError, MockI2C
 
 MOCK = "--mock" in sys.argv
 if MOCK:
-    i2c = MockI2C()   # a simulated board, no hardware
+    i2c = MockI2C()   # simulated board
 else:
     from machine import I2C, Pin
     i2c = I2C(0, scl=Pin(22), sda=Pin(21), freq=100_000)
@@ -29,13 +28,13 @@ ready = False
 
 
 def on_ready(pin):
-    """Interrupt handler: flag that a conversion has finished."""
+    """Record that a conversion has finished."""
     global ready
     ready = True
 
 
 def start():
-    """Start the next conversion. A simulated board has no RDY wire, so it reports at once."""
+    """Start the next conversion. A simulated board has no RDY signal, so set the flag directly."""
     adc.start(0)
     if MOCK:
         on_ready(None)

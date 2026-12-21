@@ -1,6 +1,6 @@
-"""A simulated I²C bus with PinGoblin ADS1115 boards on it, for running code without hardware.
+"""A simulated I²C bus with PinGoblin ADS1115 boards, for running code without hardware.
 
-Every example accepts `--mock` and then uses this bus instead of I²C bus 1.
+The examples use this bus when run with `--mock`.
 """
 from __future__ import annotations
 
@@ -8,17 +8,17 @@ _FSR = (6.144, 4.096, 2.048, 1.024, 0.512, 0.256, 0.256, 0.256)
 _DIFF = {0: (0, 1), 1: (0, 3), 2: (1, 3), 3: (2, 3)}
 
 DEFAULT_VOLTS = (1.65, 1.65, 2.5, 3.0)
-"""Input voltages of a simulated board, CH0–CH3 (V): Half of 3.3 V on CH0 and CH1 (a 10 kΩ sensor
-at 25 °C with the RES jumper closed, or a potentiometer at its centre), 2.5 V and 3.0 V."""
+"""Default input voltages of a simulated board, CH0–CH3 (V). 1.65 V represents a 10 kΩ sensor with the
+RES jumper closed, or a potentiometer at mid-travel."""
 
 
 class MockBus:
-    """A simulated I²C bus with one or more boards on it.
+    """A simulated I²C bus with one or more boards.
 
     Pass it to [`ADS1115`][pingoblin_ads1115.ADS1115] or
-    [`find_boards()`][pingoblin_ads1115.find_boards] in place of a bus number. Each simulated
-    board answers like a real one: Conversions use the range and channel you set, readings
-    beyond the range reach full scale, and an address with no board raises `OSError`.
+    [`find_boards()`][pingoblin_ads1115.find_boards] in place of a bus number. Readings
+    beyond the selected range return full scale. An address with no simulated board raises
+    `OSError`.
 
     Example:
         ```python

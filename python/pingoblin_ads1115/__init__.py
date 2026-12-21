@@ -1,10 +1,9 @@
 """Raspberry Pi library for the PinGoblin ADS1115 4-channel 16-bit ADC board.
 
-Talks to the ADS1115 directly with [`smbus2`](https://pypi.org/project/smbus2/), and has the
-same methods as the MicroPython `ads1115` module. It also works with any other ADS1115
-breakout.
+Uses [`smbus2`](https://pypi.org/project/smbus2/) for I²C, and has the same methods as the
+MicroPython `ads1115` module.
 
-Install on the Pi, in a virtual environment:
+Install the package in a virtual environment on the Raspberry Pi:
 
 ```bash
 pip install "git+https://github.com/PinGoblin/ADS1115#subdirectory=python"
@@ -14,7 +13,7 @@ pip install "git+https://github.com/PinGoblin/ADS1115#subdirectory=python"
 |---|---|
 | [`ADS1115`][pingoblin_ads1115.ADS1115] | One board: Single-ended and differential reads, range, data rate, RDY pin |
 | [`find_boards()`][pingoblin_ads1115.find_boards] | Finds every board on the bus (0x48–0x4B) |
-| [`MockBus`][pingoblin_ads1115.MockBus] | A simulated bus with boards on it, for running code without hardware (`--mock` in the examples) |
+| [`MockBus`][pingoblin_ads1115.MockBus] | Simulated bus for running code without hardware (`--mock` in the examples) |
 | [`BusError`][pingoblin_ads1115.BusError], [`InputRangeError`][pingoblin_ads1115.InputRangeError] | Raised when a board does not answer, or a reading reaches the full-scale range |
 | [`resistance_from_voltage()`][pingoblin_ads1115.resistance_from_voltage] | Resistive sensor resistance with the RES jumper closed |
 | [`ntc_celsius()`][pingoblin_ads1115.ntc_celsius] | Thermistor temperature (Beta equation) |

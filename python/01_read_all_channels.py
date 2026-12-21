@@ -11,14 +11,14 @@ Prints the raw count and voltage of CH0–CH3 twice a second. Press Ctrl+C to st
 
 Applies the calibration from `06_calibrate.py` if `calibration.json` exists.
 
-Run with `--mock` to try it without hardware.
+Add `--mock` to run without hardware.
 """
 import sys
 import time
 
 from pingoblin_ads1115 import ADS1115, BusError, MockBus, apply_calibration, load_calibration
 
-bus = MockBus() if "--mock" in sys.argv else 1   # --mock: a simulated board, no hardware
+bus = MockBus() if "--mock" in sys.argv else 1   # --mock: simulated board
 adc = ADS1115(bus, address=0x48, fsr=4.096)    # ±4.096 V full scale, 128 samples/s
 cal = load_calibration()                       # optional, see 06_calibrate.py
 

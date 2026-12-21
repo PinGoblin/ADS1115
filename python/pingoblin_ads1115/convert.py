@@ -1,7 +1,6 @@
 """Board constants and conversion maths for the PinGoblin ADS1115 board.
 
-Pure Python with no hardware access, so these functions run and can be tested on any
-computer. They are the same on every host.
+These functions do not access the hardware.
 
 Example:
     ```python
@@ -24,10 +23,11 @@ R_EXCITATION = 10_000.0
 """Excitation resistor R5–R8 (Ω), connected from VDD to SIG when a channel's RES jumper is closed."""
 
 R_SERIES = 4_700.0
-"""Series protection resistor R1–R4 (Ω) between each SIG pin and the ADC input. For reference only."""
+"""Input series resistor R1–R4 (Ω). For reference only."""
 
 VDD_NOMINAL = 3.3
-"""Assumed supply voltage (V). Measure the real VDD at TP5–TP6 and set this for accurate resistive readings."""
+"""Default supply voltage (V). For accurate resistive readings, measure VDD between TP5 and TP6 and pass the
+value as `vdd`."""
 
 ADDRESS_JUMPERS = {"JP1 (default)": 0x48, "JP2": 0x49, "JP3": 0x4A, "JP4": 0x4B}
 """I²C address selected by each address jumper. Exactly one jumper must be closed."""
@@ -40,7 +40,7 @@ CAL_FILE = "calibration.json"
 # Conversion maths (pure functions, no hardware needed)
 # --------------------------------------------------------------------------
 def resistance_from_voltage(v_adc: float, vdd: float = VDD_NOMINAL, r_excitation: float = R_EXCITATION) -> float:
-    """Work out a bare resistive sensor's resistance on a channel with its RES jumper closed.
+    """Calculate a bare resistive sensor's resistance on a channel with its RES jumper closed.
 
     The 10 kΩ excitation resistor and the sensor form a voltage divider:
 
@@ -48,7 +48,7 @@ def resistance_from_voltage(v_adc: float, vdd: float = VDD_NOMINAL, r_excitation
 
     Args:
         v_adc: Voltage measured on the channel (V).
-        vdd: Board supply voltage (V). Use the measured value for best accuracy.
+        vdd: Board supply voltage (V). Use the measured value for the highest accuracy.
         r_excitation: Excitation resistor (Ω).
 
     Returns:
@@ -71,7 +71,7 @@ def ntc_celsius(r_ntc: float, r0: float = 10_000.0, t0_c: float = 25.0, beta: fl
             [`resistance_from_voltage()`][pingoblin_ads1115.resistance_from_voltage].
         r0: Resistance at `t0_c` (Ω), from the datasheet.
         t0_c: Reference temperature (°C), usually 25.
-        beta: Beta value (K), from the datasheet. 3950 is common.
+        beta: Beta value (K), from the datasheet.
 
     Returns:
         Temperature (°C), or `nan` for a short or open circuit.
